@@ -46,6 +46,7 @@ static bool activate=true;
 #define MAX_PATH_LEN 256
 struct cmdopt {
 	unsigned char auth:1;
+	unsigned char ext4auth:1;
 	unsigned char swbank:1;
 	unsigned char commit:1;
 	unsigned char reboot:1;
@@ -125,6 +126,7 @@ static void print_help(char *prog)
 	printf("\n");
 	printf("Options:\n");
 	printf("  -a --auth <image>	Authenticate image\n");
+	printf("  -e --ext4auth <image>	Authenticate ext4 image containing FIT images\n");
 	printf("  -b --swbank <bank>	Switch software bank\n");
 	printf("  -c --commit		Commit upgrade\n");
 	printf("  -h --help		Display help information\n");
@@ -147,6 +149,7 @@ int main(int argc, char *argv[])
 
 	static struct option long_options[] = {
 		{"auth", 1, 0, 'a'},
+		{"ext4auth", 1, 0, 'e'},
 		{"swbank", 1, 0, 'b'},
 		{"commit", 0, 0, 'c'},
 		{"help", 0, 0, 'h'},
@@ -161,12 +164,16 @@ int main(int argc, char *argv[])
 		return 0;
 	}
 
-	while ((opt = getopt_long(argc, argv, "a:b:chrsu:v", long_options, &option_index)) != -1)
+	while ((opt = getopt_long(argc, argv, "a:e:b:chrsu:v", long_options, &option_index)) != -1)
 	{
 		switch(opt)
 		{
 			case 'a':
 				cmdopt.auth = 1;
+				image = optarg;
+				break;
+			case 'e':
+				cmdopt.ext4auth = 1;
 				image = optarg;
 				break;
 			case 'b':
@@ -263,6 +270,12 @@ int main(int argc, char *argv[])
 		ret = fapi_Image_Verify(image);
 		if (ret) {
 			fprintf(stderr, "Image Authentication failed\n");
+			return ret;
+		}
+	} else if(cmdopt.ext4auth) {
+		ret = fapi_Ext4_Image_Verify(image);
+		if (ret) {
+			fprintf(stderr, "Ext4 Image Authentication failed\n");
 			return ret;
 		}
 	}
