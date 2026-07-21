@@ -39,6 +39,8 @@
 #include <sec_upgrade.h>
 
 #include "safe_str_lib.h"
+
+extern int g_swu_upgrade_mode;
 #include <sys/file.h>
 #include <signal.h>
 
@@ -132,7 +134,7 @@ static void print_help(char *prog)
 	printf("  -h --help		Display help information\n");
 	printf("  -r --reboot		Reboot system\n");
 	printf("  -s --status		Check upgrade status\n");
-	printf("  -u --upgrade <image>	Upgrade image\n");
+	printf("  -u --upgrade [swu] <image>\tUpgrade image (swu: SWU package mode)\n");
 	printf("  -v --version		Display version information\n");
 }
 
@@ -195,7 +197,17 @@ int main(int argc, char *argv[])
 				break;
 			case 'u':
 				cmdopt.upgrade = 1;
-				image = optarg;
+				if (strcmp(optarg, "swu") == 0) {
+					g_swu_upgrade_mode = 1;
+					if (optind < argc && argv[optind][0] != '-')
+						image = argv[optind++];
+					else {
+						fprintf(stderr, "secupg: -u swu requires an image argument\n");
+						return -1;
+					}
+				} else {
+					image = optarg;
+				}
 				break;
 			case 'v':
 				print_version();
