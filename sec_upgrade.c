@@ -40,7 +40,7 @@
 
 #include "safe_str_lib.h"
 
-extern int g_swu_upgrade_mode;
+int swu_upgrade_mode;
 #include <sys/file.h>
 #include <signal.h>
 
@@ -198,7 +198,7 @@ int main(int argc, char *argv[])
 			case 'u':
 				cmdopt.upgrade = 1;
 				if (strcmp(optarg, "swu") == 0) {
-					g_swu_upgrade_mode = 1;
+					swu_upgrade_mode = 1;
 					if (optind < argc && argv[optind][0] != '-')
 						image = argv[optind++];
 					else {
@@ -249,7 +249,10 @@ int main(int argc, char *argv[])
 		return -1;
 	}
 	if (cmdopt.upgrade) {
-		ret = fapi_Image_upgrade(image);
+		if (swu_upgrade_mode)
+			ret = fapi_swuImage_upgrade(image);
+		else
+			ret = fapi_Image_upgrade(image);
 		if (ret) {
 			fprintf(stderr, "Image upgrade failed \n");
 			return ret;
